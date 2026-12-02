@@ -3,7 +3,7 @@
 assume_yes = true
 
 # Disable specific steps - same options as the command line flag
-disable = ["chezmoi", "emacs", "vim"]
+disable = ["chezmoi", "emacs", "vim", "helix", "github_cli_skills"]
 
 # Ignore failures for these steps
 ignore_failures = ["git_repos", "github_cli_extensions"]
@@ -29,7 +29,7 @@ pull_predefined = false
 #max_concurrency = 5
 # Additional git repositories to pull
 repos = [
-    "~/code/git_repos/**"
+    "~/code/project E/**"
     # "~/Git/**"
     # "~/src/*/",
     # "~/.config/something"
