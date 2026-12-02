@@ -237,6 +237,11 @@ fi
 # lsp-mode: use `plists` for deserialization
 export LSP_USE_PLISTS=true
 
+# * npm
+
+export NPM_CONFIG_USERCONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/npm/npmrc"
+export NPM_CONFIG_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/npm"
+
 # * Par (paragraph formating)
 
 export PARINIT="rTbgqR B=.,?'_A_a_@ Q=_s>|"
