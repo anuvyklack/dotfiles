@@ -30,16 +30,20 @@
     zrecompile -pq "$ZDOTDIR/.zshrc"
     zrecompile -pq "$ZDOTDIR/.zlogin"
 
-    # Recompile all zsh and sh files.
-    zrecompile -pq ${ZDOTDIR}/**/*.*sh(#qN)
-    # zrecompile -pq {$ZDOTDIR/**,$HOME/.cache/zsh/**}/*.*sh(#qN)
+    # Separate the inputs so each script gets its own .zwc, not a digest.
+    local script
+    for script in ${ZDOTDIR}/**/*.*sh(#qN); do
+      zrecompile -pq "$script"
+    done
 
     # Compile all functions in the single "digest" file.
     zrecompile -pq "${ZDOTDIR}/functions.zwc" ${ZDOTDIR}/functions/*(N.)
   fi
 
   if [[ -d $XDG_CACHE_HOME/zsh ]]; then
-    zrecompile -pq $XDG_CACHE_HOME/zsh/**/*.*sh(#qN)
+    for script in $XDG_CACHE_HOME/zsh/**/*.*sh(#qN); do
+      zrecompile -pq "$script"
+    done
   fi
 
   # Delete all "*.zwc.old" files
