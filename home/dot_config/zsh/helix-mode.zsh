@@ -19,8 +19,11 @@
 # multi-byte sequences.
 KEYTIMEOUT=10
 
-# Use steady (non-blinking) underline cursor in insert mode.
-ZHM_CURSOR_INSERT=$'\e[0m\e[4 q\e]12;white\a'
+# Restore the terminal's cursor color: block in normal mode, underline in insert.
+ZHM_CURSOR_NORMAL=$'\e[0m\e[2 q\e]112\a'
+ZHM_CURSOR_INSERT=$'\e[0m\e[4 q\e]112\a'
+
+ZHM_STYLE_SELECTION='fg=#54433a,bg=#ddd2c6'
 
 # Integration with `zsh-syntax-highlighting`.
 zhm-add-update-region-highlight-hook
