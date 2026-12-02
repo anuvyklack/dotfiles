@@ -92,6 +92,9 @@
     #xf114   ;; 
     #xf115)) ;; 
 
+;; (helheim-set-fontset-font "PragmataPro Mono"
+;;   `(#xeb66)) ;; 
+
 ;;;;; Unicode
 
 ;; General Punctuation Unicode Block
@@ -355,22 +358,14 @@ link bracket after its first character."
 
 (setopt mode-line-percent-position nil)
 
-(setup helheim-modeline ; Normal people call this "status line"
+(setup helheim-modeline            ; Normal people call this "status line"
   ;; The function to handle `buffer-file-name'.
-  (setq doom-modeline-buffer-file-name-function #'identity ; `buffer-file-name'
-        doom-modeline-buffer-file-truename-function #'identity) ; `buffer-file-truename'
-  (setq doom-modeline-support-imenu t)
+  (setopt doom-modeline-buffer-file-name-function #'identity ; `buffer-file-name'
+          doom-modeline-buffer-file-truename-function #'identity) ; `buffer-file-truename'
+  (setopt doom-modeline-support-imenu t
+          doom-modeline-minor-modes nil)
   ;; (:hook doom-modeline-mode-hook size-indication-mode)
   (:require t))
-
-;; (let ((spec (font-spec :family "Basic Commercial LT" :weight 'normal))
-;;       (spec (font-spec :family "ITC Avant Garde Gothic W1G" :weight 'medium))
-;;       (spec (font-spec :family "Noto Sans" :size 13.9 :weight 'normal)))
-;;   (set-face-font 'mode-line spec)
-;;   (set-face-font 'mode-line-active spec)
-;;   (set-face-font 'mode-line-inactive spec)
-;;   (setq doom-modeline-spc-face-overrides
-;;         (list :family (face-attribute 'fixed-pitch :family))))
 
 ;;;; Search
 
@@ -380,6 +375,8 @@ link bracket after its first character."
 ;;;; IDE
 
 (require 'helheim-xref)     ; Go to definition framework
+(require 'helheim-snippets) ; Snippets engine
+(setup yasnippet-snippets :install t)
 
 ;; (require 'helheim-eglot)    ; eglot + flymake (both built-in)
 ;; or
@@ -401,6 +398,12 @@ link bracket after its first character."
                             #'magit-insert-skip-worktree-files
                             #'magit-insert-untracked-files
                             :append)))
+
+;; GitHub issues and pull requests in Magit
+(setup forge
+  (:install t)
+  (setopt auth-sources '("secrets:Login"))
+  )
 
 (require 'helheim-diff-hl)  ; git gutter
 (require 'helheim-ediff)
@@ -537,6 +540,19 @@ link bracket after its first character."
 ;;       (:unbind "C-c /")
 ;;       (:bind ", /" '("pandoc" . pandoc-main-transient)))))
 
+;;;; leetcode.el
+
+(setup leetcode
+  (:install t)
+  (setopt leetcode-prefer-language "cpp"
+          leetcode-directory "~/code/leetcode"
+          leetcode-save-solutions t)
+  (:after-load
+    (:keymap leetcode--problems-mode-map
+      (:bind
+        "C-c t t" 'leetcode-set-filter-tag
+        "C-c t p" 'leetcode-toggle-paid-display))))
+
 ;;;; project.el
 
 (hel-keymap-set project-prefix-map
@@ -651,6 +667,7 @@ link bracket after its first character."
   (setopt org-directory (expand-file-name "~/notes/")
           org-mem-watch-dirs (list org-directory my-private-directory))
   (:require helheim-org
+            helheim-pretty-org
             helheim-daily-notes)
   (:hook org-mode-hook
          (lambda ()
@@ -722,7 +739,14 @@ link bracket after its first character."
                                      (shell . t)
                                      (emacs-lisp . t)
                                      (python . t)
-                                     (plantuml . t))
+                                     (plantuml . t)
+                                     (C . t) ; C and C++
+                                     ;; Graphviz, for graphs and trees where the
+                                     ;; layout is the work: `dot' places the
+                                     ;; nodes, TikZ makes you do it by hand.
+                                     ;; Needs `:file out.svg' on the block — the
+                                     ;; result is a link, not a preview overlay.
+                                     (dot . t))
           ;; Allow babel code execution without confirming it every time.
           org-confirm-babel-evaluate nil
           ;; Use PlantUML executable instead of `.jar' file together with Java.
@@ -753,6 +777,15 @@ link bracket after its first character."
   ;;                                  ;; :kill-buffer t
   ;;                                  )))
   )
+
+;;;; org appearance
+
+(setopt org-svg-chips-todo-styles
+        '(("NEXT" :inverse t)))
+
+(setopt org-svg-chips-tag-styles
+        '(("attach" :icon "paperclip")
+          ("cpp"    :icon "language-cpp" :collection "material")))
 
 ;;;; org agenda
 
@@ -790,75 +823,12 @@ link bracket after its first character."
 ;;                       (org-deadline-warning-days 30)
 ;;                       (org-agenda-overriding-header "   Private")))))))
 
-;;;; Org appearence
-
-(setup org-superstar
-  (:install t)
-  (:after org)
-  (:hook org-mode-hook org-superstar-mode)
-  (setopt org-superstar-remove-leading-stars nil
-          org-superstar-headline-bullets-list '("●")
-          ;; org-superstar-leading-bullet
-          ;; • ◦ ‣ ￭ ■ ⋄ ○ □ ▬ ▶ ▸ ◂ ◆
-          org-superstar-item-bullet-alist '((?- . ?•)
-                                            (?+ . ?◦)
-                                            (?* . ?‣))))
-(setup org-pretty-tags
-  (:install t)
-  (:after org)
-  (:blackout t)
-  (:hook org-mode-hook org-pretty-tags-mode)
-  (:after-load
-    ;; :attach: 󰏢  󰁦
-    ;; :link:     󰌷    󰌹 
-    ;; :emacs:   
-    ;; :cpp:      󰙲
-    ;; :git:     󰊢
-    (setopt org-pretty-tags-surrogate-strings '(("attach" . "󰏢")
-                                                ("ATTACH" . "󰏢")
-                                                ;; ("emacs" . "")
-                                                ("link" . "")
-                                                ("cpp" . "󰙲")))))
-(setup org-appear
-  (:install t)
-  (:after org)
-  (:hook org-mode-hook org-appear-mode)
-  (setopt org-hide-emphasis-markers t))
-
-;; Prettify symbols mode
-;; ("TODO" . "")
-;; ("WAIT" . "")
-;; ("NOPE" . "")
-;; ("DONE" . "")
-;; ("[#A]" . "")
-;; ("[#B]" . "")
-;; ("[#C]" . "")
-;; ("[ ]" . "")
-;; ("[X]" . "")
-;; ("[-]" . "")
-;; ("#+STARTUP:" . "")
-;; ("#+TITLE: " . "")
-;; ("#+ROAM_TAGS:" . "")
-;; ("#+FILETAGS:" . "")
-;; ("#+HTML_HEAD:" . "")
-;; ("#+SUBTITLE:" . "")
-;; ("#+AUTHOR:" . "")
-;; (":Effort:" . "")
-;; ("SCHEDULED:" . "")
-;; ("DEADLINE:" . "")
-;; ("#+header:" . ?) ;; 
-;; ("#+name:" . ?) ;; 
-;; ("#+results:" . ?) ;;    󰂓 󰐟 󰩷
-;; ("#+call:" . ?)
-;; (":properties:" . ?) ;;  
-;; (":logbook:" . ?)
-;; (":end:" . "―")
-
 ;;;; org-node
 
 (setup org-node
   (require 'helheim-org-node)
-  (setopt org-mem-do-warn-title-collisions nil)
+  (setopt org-mem-do-warn-title-collisions nil
+          org-mem-do-look-everywhere nil)
   (remove-hook 'org-mem-post-full-scan-functions 'helheim-set-agenda-files)
   (:global-bind
     "C-c n n"  '("notes" . my-org-node-find)
@@ -932,6 +902,22 @@ link bracket after its first character."
 ;;   (:after org)
 ;;   (org-sliced-images-mode)) ;; global minor mode
 
+;;;; skald
+
+(setup helheim-skald
+  (:require t)
+  (setopt skald-label-tags '("ATTACH" "00" "linux")))
+
+;;;; org-supertag
+
+(setup posframe (:install t))
+
+;; (setup org-supertag
+;;   (require 'helheim-org-supertag)
+;;   ;; Index the private notes too.  One shared database, so a query reaches
+;;   ;; across both trees; `vaults' would give each its own.
+;;   (setopt org-supertag-sync-directories (list org-directory my-private-directory)))
+
 ;;; Major modes
 
 (require 'helheim-emacs-lisp)
@@ -939,6 +925,7 @@ link bracket after its first character."
 (require 'helheim-json)
 (require 'helheim-lua)
 (require 'helheim-rust)
+(require 'helheim-lean)   ; Lean 4 theorem prover
 
 (setup prog-mode
   (:hook prog-mode-hook (lambda ()
