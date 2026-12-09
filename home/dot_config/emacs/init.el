@@ -402,8 +402,7 @@ link bracket after its first character."
 ;; GitHub issues and pull requests in Magit
 (setup forge
   (:install t)
-  (setopt auth-sources '("secrets:Login"))
-  )
+  (setopt auth-sources '("secrets:Login")))
 
 (require 'helheim-diff-hl)  ; git gutter
 (require 'helheim-ediff)
@@ -539,19 +538,6 @@ link bracket after its first character."
 ;;     (:keymap pandoc-mode-map
 ;;       (:unbind "C-c /")
 ;;       (:bind ", /" '("pandoc" . pandoc-main-transient)))))
-
-;;;; leetcode.el
-
-(setup leetcode
-  (:install t)
-  (setopt leetcode-prefer-language "cpp"
-          leetcode-directory "~/code/leetcode"
-          leetcode-save-solutions t)
-  (:after-load
-    (:keymap leetcode--problems-mode-map
-      (:bind
-        "C-c t t" 'leetcode-set-filter-tag
-        "C-c t p" 'leetcode-toggle-paid-display))))
 
 ;;;; project.el
 
