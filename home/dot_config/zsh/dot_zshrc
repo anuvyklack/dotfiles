@@ -96,8 +96,20 @@ fi
 
 # * pre-zimfw
 
+# Let the terminal theme choose cursor colors while Helix controls shapes.
+# OSC 112 resets the cursor-color override left by terminal applications.
+ZHM_CURSOR_INSERT=$'\e[0m\e[6 q\e]112\a'
+ZHM_CURSOR_NORMAL=$'\e[0m\e[2 q\e]112\a'
+ZHM_CURSOR_SELECT=$'\e[0m\e[2 q\e]112\a'
+
 # Highlighters files are sourced at load time; must be set before init.
 ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets)
+
+# Use fold face for both valid and unknown commands. By default only unknown
+# one is bold.
+typeset -A ZSH_HIGHLIGHT_STYLES
+ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=red,bold'
+ZSH_HIGHLIGHT_STYLES[arg0]='fg=green,bold'
 
 # Set `ZSH_AUTOSUGGEST_MANUAL_REBIND` to disable automatic widget re-binding
 # on each precmd. This can be a big boost to performance, but you'll need
@@ -159,17 +171,17 @@ setopt rc_quotes            # Allow 'it''s' instead of 'it'\''s'.
 
 # ** Jobs
 
-setopt long_list_jobs       # List jobs in long format.
-setopt auto_resume          # Resume existing job before creating new process.
-setopt notify               # Report background job status immediately.
-unsetopt bg_nice            # Don't run background jobs at lower priority.
-unsetopt hup                # Don't kill jobs on shell exit.
-unsetopt check_jobs         # Don't report running jobs on shell exit.
+setopt long_list_jobs  # List jobs in long format.
+setopt auto_resume     # Resume existing job before creating new process.
+setopt notify          # Report background job status immediately.
+unsetopt bg_nice       # Don't run background jobs at lower priority.
+unsetopt hup           # Don't kill jobs on shell exit.
+unsetopt check_jobs    # Don't report running jobs on shell exit.
 
 # ** Correct
 
-setopt correct              # Spell-correct command names only (not all args).
-setopt prompt_subst         # Allow expansion in prompts.
+setopt correct         # Spell-correct command names only (not all args).
+setopt prompt_subst    # Allow expansion in prompts.
 
 CORRECT_IGNORE_FILE='.*'
 
@@ -356,6 +368,10 @@ alias :Q='exit'
 
 alias history_clear_dups="awk '!visited[\$0]++' $XDG_CACHE_HOME/zsh/zsh_history | sponge $XDG_CACHE_HOME/zsh/zsh_history"
 alias history_stat="history 0 | awk '{print \$2}' | sort | uniq -c | sort -n -r | head"
+
+# * Prompt
+
+source "$ZDOTDIR/themes/tide.zsh"
 
 # * .
 

@@ -15,20 +15,17 @@ zmodule archive     # `archive`, `unarchive` and `lsarchive` commands
 
 # * Prompt
 
-# zmodule duration-info # Exposes how long the last command took to run to prompts.
-# zmodule git-info      # Exposes git repository status information to prompts.
-# zmodule asciiship     # ASCII-only version of the Spaceship and Starship prompts.
-
-zmodule joke/zim-starship
+zmodule casonadams/zline --use git --source zline.zsh
 
 # * <-- Normally new modules should be added here
 
 zmodule exa
 zmodule antoineco/zim-zoxide
+
 # Load only outside Emacs ($INSIDE_EMACS is set by Emacs terminal emulators
 # such as ghostel, eat and vterm); the --if test is re-evaluated at every
 # shell startup.
-zmodule Multirious/zsh-helix-mode --if '[[ -z "$INSIDE_EMACS" ]]'
+zmodule anuvyklack/zsh-helix-mode --use git --branch main --if '[[ -z "$INSIDE_EMACS" ]]'
 
 # * Modules that must be initialized last
 
