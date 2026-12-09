@@ -52,11 +52,16 @@ function fish_helix_key_bindings --description 'helix-like key bindings for fish
         echo "Unknown argument $argv" >&2
     end
 
+    function __fish_helix_key_bindings_shared
+        eval "$(__fish_shared_key_bindings)"
+    end
+
     # Inherit shared key bindings.
     # Do this first so helix-bindings win over default.
     for mode in insert default visual
-        __fish_shared_key_bindings -s -M $mode
+        __fish_helix_key_bindings_shared -s -M $mode
     end
+    functions -e __fish_helix_key_bindings_shared
 
     bind -s --preset -M insert \r execute
     bind -s --preset -M insert \n execute
