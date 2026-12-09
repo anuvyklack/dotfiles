@@ -72,6 +72,25 @@ export socks_proxy="socks://127.0.0.1:10808"
 export all_proxy="socks5://127.0.0.1:10808"
 export no_proxy="localhost,127.0.0.1"
 
+# * Editors
+
+export VISUAL="emacsclient --create-frame --alternate-editor=emacs"
+
+if (( $+commands[hx] )); then
+  export EDITOR='hx'
+elif (( $+commands[nvim] )); then
+  export EDITOR='nvim'
+else
+  export EDITOR='vim'
+fi
+
+export PAGER='less -R'
+
+# * Emacs
+
+# lsp-mode: use `plists` for deserialization
+export LSP_USE_PLISTS=true
+
 # * Homebrew
 
 if whence /home/linuxbrew/.linuxbrew/bin/brew > /dev/null 2>&1; then
@@ -93,35 +112,10 @@ if whence /home/linuxbrew/.linuxbrew/bin/brew > /dev/null 2>&1; then
   FPATH=$(brew --prefix)/share/zsh/site-functions:$FPATH
 fi
 
-# * Editors
+# * npm
 
-export VISUAL="emacsclient --create-frame --alternate-editor=emacs"
-
-if (( $+commands[hx] )); then
-  export EDITOR='hx'
-elif (( $+commands[nvim] )); then
-  export EDITOR='nvim'
-else
-  export EDITOR='vim'
-fi
-
-export PAGER='less -R'
-
-# * Man
-
-# The width of the text column in the man.
-export MANWIDTH=80
-
-# Tie together the scalar $MANPATH and the array $manpath in the same way that
-# $PATH and $path ties and ensure array do not contain duplicates.
-typeset -T MANPATH manpath
-typeset -gU manpath
-
-# # Generate $MANPATH from the output of the `manpath` command
-# export MANPATH=$(command manpath)
-
-# # Use `bat` as a colorizing pager for `man`
-# export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+export NPM_CONFIG_USERCONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/npm/npmrc"
+export NPM_CONFIG_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/npm"
 
 # * Less
 
@@ -155,6 +149,22 @@ if (( $#commands[(i)lesspipe(|.sh)] )); then
 fi
 
 export LESSHISTFILE="$HOME/.cache/lesshst"
+
+# * Man
+
+# The width of the text column in the man.
+export MANWIDTH=80
+
+# Tie together the scalar $MANPATH and the array $manpath in the same way that
+# $PATH and $path ties and ensure array do not contain duplicates.
+typeset -T MANPATH manpath
+typeset -gU manpath
+
+# # Generate $MANPATH from the output of the `manpath` command
+# export MANPATH=$(command manpath)
+
+# # Use `bat` as a colorizing pager for `man`
+# export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 
 # * Colored man pages
 
@@ -231,16 +241,6 @@ fi
 if (( $+commands[home-manager] )); then
   source $HOME/.nix-profile/etc/profile.d/hm-session-vars.sh
 fi
-
-# * Emacs
-
-# lsp-mode: use `plists` for deserialization
-export LSP_USE_PLISTS=true
-
-# * npm
-
-export NPM_CONFIG_USERCONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/npm/npmrc"
-export NPM_CONFIG_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/npm"
 
 # * Par (paragraph formating)
 
