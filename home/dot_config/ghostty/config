@@ -88,11 +88,10 @@ adjust-cursor-thickness = 3
 
 #-- Shell ----------------------------------------------------------------------
 
-command = /usr/bin/fish
-shell-integration = fish
+command = /usr/bin/zsh -l
+shell-integration = zsh
 
-# Fix cursor in fish vi mode
-# https://github.com/ghostty-org/ghostty/discussions/3836
+# Keep the cursor steady; the shell controls its shape.
 cursor-style-blink = false
 shell-integration-features = no-cursor,sudo,title
 
