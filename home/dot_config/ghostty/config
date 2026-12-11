@@ -39,9 +39,7 @@ maximize = true
 # gtk-titlebar-hide-when-maximized = true
 # adw-toolbar-style = flat
 
-# theme = 3024 day
-# theme = Aubabe
-theme = Melange Light
+theme = Onelight
 
 #-- Crusor ---------------------------------------------------------------------
 # The color of the bar cursor is controlled by terminal and has fixed color. It

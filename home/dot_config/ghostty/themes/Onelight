@@ -1,0 +1,63 @@
+# Onelight — based on Atom One Light.
+# Dark gray instead of black; distinct normal and bright palette entries.
+# On a light background, bright slots use deeper accents for legibility.
+
+background = #f9f9f9
+foreground = #4b505b
+cursor-color = #4b505b
+cursor-text = #f9f9f9
+
+selection-background = #d6e4fa
+selection-foreground = cell-foreground
+
+# Black / gray
+palette = 0=#3b4048
+palette = 8=#696f7a
+
+# Red
+palette = 1=#de3e35
+palette = 9=#b52e28
+
+# Green
+palette = 2=#3f953a
+palette = 10=#2c7428
+
+# Yellow
+
+# palette = 3=#e5c07b
+# palette = 3=#e1b863
+# palette = 11=#d1a166
+# palette = 11=#d09949
+
+# palette = 3=#d6b064
+# palette = 11=#b8860b
+
+# palette = 3=#eebc1d
+# palette = 3=#e1b32f
+# palette = 3=#d7af00
+
+palette = 3=#d1a166
+palette = 11=#b8860b
+
+# Blue
+palette = 4=#00acfe
+palette = 12=#459bda
+
+# palette = 4=#2f5af3
+# palette = 12=#2346c4
+
+# Magenta
+palette = 5=#950095
+palette = 13=#b030a8
+
+# palette = 5=#c678dd
+# palette = 13=#dc5bfc
+
+# Cyan
+# palette = 6=#56b6c2
+palette = 6=#359a9a
+palette = 14=#247979
+
+# White / light gray
+palette = 7=#bbbbbb
+palette = 15=#e5e5e5
