@@ -112,6 +112,11 @@ if whence /home/linuxbrew/.linuxbrew/bin/brew > /dev/null 2>&1; then
   FPATH=$(brew --prefix)/share/zsh/site-functions:$FPATH
 fi
 
+# * Elan (The Lean version manager)
+
+# Lean toolchain manager; prefer its shims over other Lean installations.
+path=("$HOME/.elan/bin" $path)
+
 # * npm
 
 export NPM_CONFIG_USERCONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/npm/npmrc"
