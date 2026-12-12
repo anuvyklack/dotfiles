@@ -1,166 +1,297 @@
-# Tide's lean layout and palette, using the local zline prompt engine.
-zline preset lean --icons --no-transient --frame none --connect solid \
-  --connect-color 8 --rprompt-line 1 --no-title
-
-# prompt_tide_path colors zline's escaped path after responsive shortening.
-prompt_tide_path() {
+# Tide's two-line layout and palette, rendered by Powerlevel10k.
+() {
   emulate -L zsh
-  local displayed="$1" raw
-  _zline_tilde_path "$PWD"
-  raw="$REPLY"
-  [[ -w "$PWD" ]] || _zline_ret_icon=''
-  if [[ "$displayed" == / ]]; then
-    REPLY='%B%F{#00afff}/%f%b'
-    return 0
-  fi
-  local -a parts=("${(@s:/:)displayed}")
-  local -a originals=("${(@s:/:)raw}")
-  local -a markers=(.bzr .citc .git .hg .node-version .python-version
-    .ruby-version .shorten_folder_marker .svn .terraform Cargo.toml
-    composer.json CVS go.mod package.json build.zig)
-  local current="" part marker color
-  local -i i
-  REPLY=""
-  for (( i = 1; i <= ${#parts}; ++i )); do
-    part="${parts[i]}"
-    current+="${originals[i]}/"
-    color='#0087af'
-    if [[ "$part" == '...' || "$part" != "${originals[i]//\%/%%}" ]]; then
-      color='#8787af'
-    fi
-    # The last component and project roots are Tide's bold anchors.
-    if (( i == ${#parts} )); then
-      color='#00afff'
-    elif (( ${#parts} == ${#originals} )); then
-      for marker in "${markers[@]}"; do
-        if [[ -e "${current/#\~/$HOME}$marker" ]]; then
-          color='#00afff'
-          break
-        fi
-      done
-    fi
-    [[ "$color" == '#00afff' ]] && REPLY+='%B'
-    REPLY+="%F{$color}$part%f%b"
-    (( i < ${#parts} )) && REPLY+='%F{#0087af}/%f'
+  setopt extended_glob
+  unset -m 'POWERLEVEL9K_*'
+
+  typeset -g POWERLEVEL9K_MODE=nerdfont-v3
+  typeset -g POWERLEVEL9K_DISABLE_CONFIGURATION_WIZARD=true
+  typeset -g POWERLEVEL9K_DISABLE_HOT_RELOAD=true
+  typeset -g POWERLEVEL9K_INSTANT_PROMPT=off
+  typeset -g POWERLEVEL9K_TRANSIENT_PROMPT=off
+  typeset -g POWERLEVEL9K_LEFT_PROMPT_ELEMENTS=(context dir vcs newline prompt_char)
+  typeset -g POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS=(
+    command_execution_time background_jobs direnv node_version virtualenv tide_python
+    rust_version java_version php_version tide_pulumi tide_ruby go_version
+    gcloud kubecontext tide_container terraform aws nix_shell
+    tide_crystal tide_elixir tide_zig newline
+  )
+
+  # Let the renderer own the first-row gap, including an empty right side.
+  typeset -g POWERLEVEL9K_BACKGROUND=
+  typeset -g POWERLEVEL9K_{LEFT,RIGHT}_{LEFT,RIGHT}_WHITESPACE=
+  typeset -g POWERLEVEL9K_{LEFT,RIGHT}_SUBSEGMENT_SEPARATOR=' '
+  typeset -g POWERLEVEL9K_{LEFT,RIGHT}_SEGMENT_SEPARATOR=
+  typeset -g POWERLEVEL9K_LEFT_PROMPT_FIRST_SEGMENT_START_SYMBOL=
+  typeset -g POWERLEVEL9K_RIGHT_PROMPT_LAST_SEGMENT_END_SYMBOL=
+  typeset -g POWERLEVEL9K_LEFT_PROMPT_LAST_SEGMENT_END_SYMBOL=' '
+  typeset -g POWERLEVEL9K_RIGHT_PROMPT_FIRST_SEGMENT_START_SYMBOL=' '
+  typeset -g POWERLEVEL9K_EMPTY_LINE_LEFT_PROMPT_FIRST_SEGMENT_END_SYMBOL='%{%}'
+  typeset -g POWERLEVEL9K_EMPTY_LINE_RIGHT_PROMPT_FIRST_SEGMENT_START_SYMBOL='%{%}'
+  typeset -g POWERLEVEL9K_MULTILINE_FIRST_PROMPT_PREFIX=
+  typeset -g POWERLEVEL9K_MULTILINE_FIRST_PROMPT_SUFFIX=
+  typeset -g POWERLEVEL9K_MULTILINE_NEWLINE_PROMPT_{PREFIX,SUFFIX}=
+  typeset -g POWERLEVEL9K_MULTILINE_LAST_PROMPT_{PREFIX,SUFFIX}=
+  typeset -g POWERLEVEL9K_MULTILINE_FIRST_PROMPT_GAP_CHAR='─'
+  typeset -g POWERLEVEL9K_MULTILINE_FIRST_PROMPT_GAP_FOREGROUND=8
+  typeset -g POWERLEVEL9K_PROMPT_ADD_NEWLINE=false
+  typeset -g POWERLEVEL9K_SHOW_RULER=false
+
+  typeset -g POWERLEVEL9K_VISUAL_IDENTIFIER_EXPANSION='${P9K_VISUAL_IDENTIFIER// }'
+  typeset -g POWERLEVEL9K_ICON_BEFORE_CONTENT=true
+  typeset -g POWERLEVEL9K_CONTEXT_VISUAL_IDENTIFIER_EXPANSION=
+  typeset -g POWERLEVEL9K_CONTEXT_FOREGROUND=242
+  typeset -g POWERLEVEL9K_CONTEXT_TEMPLATE='%n%F{242}@%m'
+  typeset -g POWERLEVEL9K_CONTEXT_ROOT_TEMPLATE='%f%n%F{242}@%m'
+  typeset -g POWERLEVEL9K_CONTEXT_{DEFAULT,SUDO}_{CONTENT,VISUAL_IDENTIFIER}_EXPANSION=
+
+  typeset -g POWERLEVEL9K_DIR_FOREGROUND='#0087af'
+  typeset -g POWERLEVEL9K_DIR_SHORTENED_FOREGROUND='#8787af'
+  typeset -g POWERLEVEL9K_DIR_ANCHOR_FOREGROUND='#00afff'
+  typeset -g POWERLEVEL9K_DIR_ANCHOR_BOLD=true
+  typeset -g POWERLEVEL9K_SHORTEN_STRATEGY=truncate_to_unique
+  typeset -g POWERLEVEL9K_SHORTEN_DELIMITER=
+  typeset -g POWERLEVEL9K_SHORTEN_DIR_LENGTH=1
+  typeset -g POWERLEVEL9K_DIR_MAX_LENGTH=
+  typeset -g POWERLEVEL9K_DIR_TRUNCATE_BEFORE_MARKER=false
+  typeset -g POWERLEVEL9K_DIR_HYPERLINK=false
+  typeset -g POWERLEVEL9K_DIR_SHOW_WRITABLE=v3
+  typeset -g POWERLEVEL9K_DIR_CLASSES=('*' DEFAULT '')
+  typeset -g POWERLEVEL9K_DIR_VISUAL_IDENTIFIER_EXPANSION=
+  typeset -g POWERLEVEL9K_DIR_DEFAULT_NOT_WRITABLE_VISUAL_IDENTIFIER_EXPANSION=''
+  typeset -g POWERLEVEL9K_LOCK_ICON=''
+  local -a anchors=(
+    .bzr .citc .git .hg .node-version .python-version .ruby-version
+    .shorten_folder_marker .svn .terraform Cargo.toml composer.json CVS
+    go.mod package.json build.zig
+  )
+  typeset -g POWERLEVEL9K_SHORTEN_FOLDER_MARKER="(${(j:|:)anchors})"
+
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_OK_{VIINS,VICMD,VIVIS,VIOWR}_FOREGROUND='#dc5bfc'
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_ERROR_{VIINS,VICMD,VIVIS,VIOWR}_FOREGROUND='#e06c75'
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_{OK,ERROR}_{VIINS,VICMD,VIVIS,VIOWR}_CONTENT_EXPANSION='${_tide_prompt_character}'
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_LEFT_PROMPT_LAST_SEGMENT_END_SYMBOL=
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_LEFT_PROMPT_FIRST_SEGMENT_START_SYMBOL=
+
+  typeset -g POWERLEVEL9K_VCS_BACKENDS=(git)
+  typeset -g POWERLEVEL9K_VCS_DISABLE_GITSTATUS_FORMATTING=true
+  typeset -g POWERLEVEL9K_VCS_CONTENT_EXPANSION='${$((prompt_tide_git()))+${_tide_git_format}}'
+  typeset -g POWERLEVEL9K_VCS_LOADING_CONTENT_EXPANSION=$POWERLEVEL9K_VCS_CONTENT_EXPANSION
+  typeset -g POWERLEVEL9K_VCS_VISUAL_IDENTIFIER_EXPANSION=
+  typeset -g POWERLEVEL9K_VCS_MAX_INDEX_SIZE_DIRTY=-1
+  typeset -g POWERLEVEL9K_VCS_{STAGED,UNSTAGED,UNTRACKED,CONFLICTED,COMMITS_AHEAD,COMMITS_BEHIND}_MAX_NUM=-1
+
+  typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_THRESHOLD=3
+  typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_PRECISION=0
+  typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_FORMAT='d h m s'
+  typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_VISUAL_IDENTIFIER_EXPANSION=
+  typeset -g POWERLEVEL9K_BACKGROUND_JOBS_VERBOSE=true
+  typeset -g POWERLEVEL9K_BACKGROUND_JOBS_VERBOSE_ALWAYS=true
+  typeset -g POWERLEVEL9K_BACKGROUND_JOBS_CONTENT_EXPANSION='${${${P9K_CONTENT:#?}:#??}:#???}'
+  typeset -g POWERLEVEL9K_NODE_VERSION_PROJECT_ONLY=true
+  typeset -g POWERLEVEL9K_VIRTUALENV_SHOW_PYTHON_VERSION=false
+  typeset -g POWERLEVEL9K_VIRTUALENV_GENERIC_NAMES=()
+  typeset -g POWERLEVEL9K_VIRTUALENV_{LEFT,RIGHT}_DELIMITER=
+  typeset -g POWERLEVEL9K_JAVA_VERSION_PROJECT_ONLY=true
+  typeset -g POWERLEVEL9K_JAVA_VERSION_FULL=false
+  typeset -g POWERLEVEL9K_PHP_VERSION_PROJECT_ONLY=true
+  typeset -g POWERLEVEL9K_GO_VERSION_PROJECT_ONLY=true
+
+  local segment color icon
+  for segment color icon in \
+    COMMAND_EXECUTION_TIME '#87875f' '' \
+    BACKGROUND_JOBS '#5faf00' '' \
+    DIRENV '#d7af00' '▼' \
+    NODE_VERSION '#44883e' '' \
+    VIRTUALENV '#00afaf' '󰌠' \
+    RUST_VERSION '#f74c00' '' \
+    JAVA_VERSION '#ed8b00' '' \
+    PHP_VERSION '#617cbe' '' \
+    GO_VERSION '#00acd7' '' \
+    GCLOUD '#4285f4' '󰊭' \
+    KUBECONTEXT '#326ce5' '󱃾' \
+    TERRAFORM '#844fba' '󱁢' \
+    AWS '#ff9900' '' \
+    NIX_SHELL '#7ebae4' ''; do
+    typeset -g "POWERLEVEL9K_${segment}_FOREGROUND=$color"
+    typeset -g "POWERLEVEL9K_${segment}_VISUAL_IDENTIFIER_EXPANSION=$icon"
   done
+  typeset -g POWERLEVEL9K_DIRENV_CONTENT_EXPANSION='${${DIRENV_DIR#-}:t}'
 }
 
-# prompt_tide_jobs shows the count only at Tide's 1000-job threshold.
-prompt_tide_jobs() {
-  REPLY=''
-  (( $1 >= 1000 )) && REPLY="$1"
-  return 0
-}
-
-# prompt_tide_git colors the branch and status badges supplied by zline.
+# prompt_tide_git formats the status supplied by Powerlevel10k's Git backend.
 prompt_tide_git() {
   emulate -L zsh
-  local -a fields=("${(@s: :)1}")
-  local field color
-  REPLY="%F{#d1a166}${fields[1]}%f"
-  for field in "${fields[@]:1}"; do
-    case "$field" in
-      ⇣*|⇡*|\**) color='#56b6c2' ;;
-      '~'*) color='#ff0000' ;;
-      +*|!*) color='#d7af00' ;;
-      \?*) color='#00afff' ;;
-      *) color='#ff0000' ;;
-    esac
-    REPLY+=" %F{$color}$field%f"
-  done
-}
-
-# prompt_tide_user_host keeps the hostname grey, including in root shells.
-prompt_tide_user_host() {
-  local hostname_prefix='%F{242}@'
-  REPLY="${1/@/$hostname_prefix}"
-}
-
-# zline_segment_prompt_char selects Tide's character for the editing mode.
-# Helix exposes ZHM_MODE because its modes share Zsh's main keymap.
-# The prompt_char segment name keeps the character visible at narrow widths.
-zline_segment_prompt_char() {
-  _zline_ret_content=''
-  case "${ZHM_MODE:-${KEYMAP:-${_zline_vi_mode:-main}}}" in
-    normal|vicmd) _zline_ret_content='' ;;
-    select|visual) _zline_ret_content='▼' ;; # 
-    replace|replace_one) _zline_ret_content='▲' ;; # 
-  esac
-  _zline_ret_fg='#dc5bfc'
-  (( _zline_last_exit_code )) && _zline_ret_fg='#e06c75'
-  _zline_ret_bg=none
-  _zline_ret_icon=''
-}
-
-zline_left=(
-  user_host --color 242 --ssh-color 242 --root-color default
-            --icon '' --format prompt_tide_user_host
-  dir --color '#0087af' --readonly-color '#0087af'
-      --icon '' --format prompt_tide_path
-  git --color '#d1a166' --icon '' --conflict-icon '~'
-      --stash-icon '*' --format prompt_tide_git
-  newline
-  prompt_char
-)
-
-zline_right=(
-  exec_time --min 3 --precision 0 --color '#87875f' --icon ''
-  jobs --color '#5faf00' --icon '' --format prompt_tide_jobs
-  direnv --color '#d7af00' --icon '▼'
-  node --color '#44883e' --icon ''
-  venv --color '#00afaf' --icon '󰌠'
-  rust --color '#f74c00' --icon ''
-  java --color '#ed8b00' --icon ''
-  php --color '#617cbe' --icon ''
-  pulumi --color '#f7bf2a' --icon ''
-  ruby --color '#b31209' --icon ''
-  golang --color '#00acd7' --icon ''
-  gcp --color '#4285f4' --icon '󰊭'
-  k8s --color '#326ce5' --icon '󱃾'
-  container --color '#ff00ff' --icon '󰆧'
-  terraform --color '#844fba' --icon '󱁢'
-  aws --color '#ff9900' --icon ''
-  nix_shell --color '#7ebae4' --icon ''
-  crystal --color '#ffffff' --icon ''
-  elixir --color '#4e2a8e' --icon ''
-  zig --color '#f7a41d' --icon ''
-)
-
-# Leave cursor styling to Helix (and to Emacs inside its terminals).
-_zline_vi_cursor=0
-
-# prompt_tide_divider keeps a one-column right margin on the top row.
-# With active right-hand segments, it shortens zline's ruler to make room.
-# Otherwise it draws the ruler itself because zline requires a right segment.
-prompt_tide_divider() {
-  emulate -L zsh
-  local body="${PROMPT#"$_zline_prompt_gap"}"
-  local top="${body%%$'\n'*}"
-  [[ "$body" == *$'\n'* ]] || return 0
-  if (( _zline_right_active )); then
-    [[ -z "$RPROMPT" && "$top" == *'%F{8}─'* ]] || return 0
-    local ruler_start='%F{8}─' ruler_color='%F{8}'
-    top="${top/"$ruler_start"/"$ruler_color"}"
-    PROMPT="${_zline_prompt_gap}${top} "$'\n'"${body#*$'\n'}"
+  if [[ -n $P9K_CONTENT ]]; then
+    typeset -g _tide_git_format=$P9K_CONTENT
     return 0
   fi
-  _zline_visual_len "$top"
-  local -i remaining=$(( COLUMNS - REPLY - 2 ))
-  (( remaining > 0 )) || return 0
-  local divider="${(l:remaining::─:)}"
-  PROMPT="${_zline_prompt_gap}${top} %F{8}${divider}%f "$'\n'"${body#*$'\n'}"
+  local branch=${(V)VCS_STATUS_LOCAL_BRANCH}
+  if [[ -z $branch ]]; then
+    if [[ -n $VCS_STATUS_TAG ]]; then
+      branch="#${(V)VCS_STATUS_TAG}"
+    else
+      branch=${VCS_STATUS_COMMIT[1,7]}
+    fi
+  fi
+  case $VCS_STATUS_ACTION in
+    merge) branch+='|MERGING' ;;
+    rebase*) branch+='|REBASE' ;;
+    cherry-pick) branch+='|CHERRY-PICK' ;;
+    revert) branch+='|REVERTING' ;;
+    bisect) branch+='|BISECT' ;;
+  esac
+  local result="%F{#d1a166}${branch//\%/%%}"
+  if [[ -n $VCS_STATUS_REMOTE_BRANCH &&
+        $VCS_STATUS_REMOTE_BRANCH != "$VCS_STATUS_LOCAL_BRANCH" ]]; then
+    local tracking=${(V)VCS_STATUS_REMOTE_BRANCH}
+    result+="%f:%F{#d1a166}${tracking//\%/%%}"
+  fi
+  (( VCS_STATUS_NUM_CONFLICTED )) && result+=" %F{#ff0000}~${VCS_STATUS_NUM_CONFLICTED}"
+  (( VCS_STATUS_NUM_STAGED )) && result+=" %F{#d7af00}+${VCS_STATUS_NUM_STAGED}"
+  (( VCS_STATUS_NUM_UNSTAGED )) && result+=" %F{#d7af00}!${VCS_STATUS_NUM_UNSTAGED}"
+  (( VCS_STATUS_NUM_UNTRACKED )) && result+=" %F{#00afff}?${VCS_STATUS_NUM_UNTRACKED}"
+  (( VCS_STATUS_COMMITS_AHEAD )) && result+=" %F{#56b6c2}⇡${VCS_STATUS_COMMITS_AHEAD}"
+  (( VCS_STATUS_COMMITS_BEHIND )) && result+=" %F{#56b6c2}⇣${VCS_STATUS_COMMITS_BEHIND}"
+  (( VCS_STATUS_STASHES )) && result+=" %F{#56b6c2}*${VCS_STATUS_STASHES}"
+  typeset -g _tide_git_format="${result}%f"
+  return 0
+}
+functions -M prompt_tide_git 0 0
+
+# These file-based context segments have no corresponding native segment.
+prompt_tide_tool() {
+  emulate -L zsh
+  local tool=$1 color=$2 icon=$3 version_file=$4 fallback=$5
+  shift 5
+  local version='' dir=$PWD line marker
+  if [[ -n $version_file && -r $version_file ]]; then
+    IFS= read -r version < "$version_file"
+  elif [[ $tool == ruby && -n $RUBY_VERSION ]]; then
+    version=$RUBY_VERSION
+  fi
+  while [[ -z $version ]]; do
+    if [[ -r $dir/.tool-versions ]]; then
+      while IFS= read -r line; do
+        [[ $line == "$tool "* ]] || continue
+        version=${${line#* }%% *}
+        break
+      done < "$dir/.tool-versions"
+      break
+    fi
+    [[ -e $dir/.git || $dir == / ]] && break
+    dir=${dir:h}
+  done
+  if [[ -z $version ]]; then
+    for marker in "$@"; do
+      [[ -f $marker ]] && { version=$fallback; break; }
+    done
+  fi
+  [[ -n $version ]] || return 0
+  version=${(V)version}
+  p10k segment -b '' -f "$color" -i "$icon" -t "${version//\%/%%}"
 }
 
-zline_hook add post_render prompt_tide_divider
-zline init
+prompt_tide_ruby() {
+  prompt_tide_tool ruby '#b31209' '' .ruby-version ruby Gemfile
+}
 
+prompt_tide_python() {
+  emulate -L zsh
+  [[ -z $VIRTUAL_ENV ]] || return 0
+  local version=${CONDA_DEFAULT_ENV:-${POETRY_ACTIVE:+poetry}}
+  local dir=$PWD fallback='' line
+  while [[ -z $version ]]; do
+    if [[ -r $dir/.python-version ]]; then
+      IFS= read -r version < "$dir/.python-version"
+      break
+    fi
+    [[ -n $fallback || ! -r $dir/.tool-versions ]] || fallback=$dir/.tool-versions
+    [[ -e $dir/.git || $dir == / ]] && break
+    dir=${dir:h}
+  done
+  if [[ -z $version && -n $fallback ]]; then
+    while IFS= read -r line; do
+      [[ $line == 'python '* ]] || continue
+      version=${${line#* }%% *}
+      break
+    done < "$fallback"
+  fi
+  [[ -n $version ]] || return 0
+  version=${(V)version}
+  p10k segment -b '' -f '#00afaf' -i '󰌠' -t "${version//\%/%%}"
+}
+
+prompt_tide_crystal() {
+  prompt_tide_tool crystal '#ffffff' '' '' cr shard.yml shard.lock
+}
+
+prompt_tide_elixir() {
+  prompt_tide_tool elixir '#4e2a8e' '' '' ex mix.exs mix.lock
+}
+
+prompt_tide_zig() {
+  prompt_tide_tool zig '#f7a41d' '' .zigversion zig build.zig build.zig.zon
+}
+
+prompt_tide_pulumi() {
+  emulate -L zsh
+  local project='' line
+  if [[ -r Pulumi.yaml ]]; then
+    while IFS= read -r line; do
+      [[ $line == name:* ]] || continue
+      project=${${line#name:}//[[:space:]\'\"]/}
+      break
+    done < Pulumi.yaml
+  else
+    local -a configs=(Pulumi.*.yaml(N))
+    (( $#configs )) && project=pulumi
+  fi
+  [[ -n $project ]] || return 0
+  [[ -z $PULUMI_STACK ]] || project+=":$PULUMI_STACK"
+  project=${(V)project}
+  p10k segment -b '' -f '#f7bf2a' -i '' -t "${project//\%/%%}"
+}
+
+prompt_tide_container() {
+  emulate -L zsh
+  local kind=''
+  if [[ -n $WSL_DISTRO_NAME ]]; then
+    kind=$WSL_DISTRO_NAME
+  elif [[ -n $SNAP ]]; then
+    kind=snap
+  elif [[ -f /.dockerenv ]]; then
+    kind=docker
+  elif [[ -f /run/.containerenv ]]; then
+    kind=podman
+  elif [[ -f /proc/sys/fs/binfmt_misc/WSLInterop ]]; then
+    kind=wsl
+  elif [[ -f /.flatpak-info ]]; then
+    kind=flatpak
+  elif [[ -r /run/systemd/container ]]; then
+    IFS= read -r kind < /run/systemd/container
+    kind=${kind:-container}
+  fi
+  [[ -n $kind ]] || return 0
+  kind=${(V)kind}
+  p10k segment -b '' -f '#ff00ff' -i '󰆧' -t "${kind//\%/%%}"
+}
+
+# Helix shares the main keymap across modes; only its mode changes need redraw.
+typeset -g _tide_prompt_character=''
 prompt_tide_mode_redraw() {
-  local mode="${ZHM_MODE:-${KEYMAP:-${_zline_vi_mode:-main}}}"
-  [[ "$mode" == "${_tide_last_mode-}" ]] && return 0
-  typeset -g _tide_last_mode="$mode"
-  zline_render
+  local character='' # 󰅂
+  case ${ZHM_MODE:-${KEYMAP:-main}} in
+    normal|vicmd) character='' ;; # 󰅁
+    select|visual|vivis|vivli) character='▼' ;;
+    replace|replace_one) character='▲' ;;
+  esac
+  [[ $character == $_tide_prompt_character ]] && return 0
+  typeset -g _tide_prompt_character=$character
   zle reset-prompt
 }
 
 autoload -Uz add-zle-hook-widget
+add-zle-hook-widget -d line-pre-redraw prompt_tide_mode_redraw 2>/dev/null
 add-zle-hook-widget line-pre-redraw prompt_tide_mode_redraw
+(( ! $+functions[p10k] )) || p10k reload

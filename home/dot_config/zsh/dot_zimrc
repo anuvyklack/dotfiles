@@ -15,7 +15,7 @@ zmodule archive     # `archive`, `unarchive` and `lsarchive` commands
 
 # * Prompt
 
-zmodule casonadams/zline --use git --source zline.zsh
+zmodule romkatv/powerlevel10k --use git --source powerlevel10k.zsh-theme
 
 # * <-- Normally new modules should be added here
 
